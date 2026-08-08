@@ -18,16 +18,14 @@
       "new_sqlite_classes": [
         "LSBibleMCP"
       ]
+    },
+    {
+      "tag": "v2",
+      "deleted_classes": [
+        "LSBibleMCP"
+      ]
     }
   ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "class_name": "LSBibleMCP",
-        "name": "LSBibleMCP_OBJECT"
-      }
-    ]
-  },
   "observability": {
     "enabled": true
   }

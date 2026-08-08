@@ -55,9 +55,9 @@
   "author": "Kenny <lsbiblegh.g8d9w@passmail.net",
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.20.2",
+    "@modelcontextprotocol/server": "2.0.0",
     "linkedom": "^0.18.5",
-    "zod": "^3.23.8"
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
@@ -67,7 +67,7 @@
     "typescript": "^5.7.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "repository": {
     "type": "git",

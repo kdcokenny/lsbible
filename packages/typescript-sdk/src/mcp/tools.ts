@@ -8,7 +8,7 @@
  * - search_bible: Full-text search across the Bible
  */
 
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { MemoryCacheProvider } from "../cache/memory.js";
 import { LSBibleClient } from "../client.js";
@@ -42,12 +42,12 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
     {
       title: "Get Bible Verse",
       description: "Fetch a single Bible verse by book, chapter, and verse",
-      inputSchema: {
-        book: z.nativeEnum(BookName).describe("Book name (e.g., John, Genesis)"),
+      inputSchema: z.object({
+        book: z.enum(BookName).describe("Book name (e.g., John, Genesis)"),
         chapter: z.number().int().positive().describe("Chapter number"),
         verse: z.number().int().positive().describe("Verse number"),
-      },
-      outputSchema: {
+      }),
+      outputSchema: z.object({
         reference: z.object({
           book: z.string(),
           chapter: z.number(),
@@ -63,7 +63,7 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
             isBold: z.boolean().optional(),
           })
         ),
-      },
+      }),
     },
     async ({ book, chapter, verse }) => {
       try {
@@ -110,15 +110,15 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
     {
       title: "Get Bible Passage",
       description: "Fetch a range of verses (single or multi-chapter)",
-      inputSchema: {
-        fromBook: z.nativeEnum(BookName).describe("Starting book"),
+      inputSchema: z.object({
+        fromBook: z.enum(BookName).describe("Starting book"),
         fromChapter: z.number().int().positive().describe("Starting chapter"),
         fromVerse: z.number().int().positive().describe("Starting verse"),
-        toBook: z.nativeEnum(BookName).describe("Ending book"),
+        toBook: z.enum(BookName).describe("Ending book"),
         toChapter: z.number().int().positive().describe("Ending chapter"),
         toVerse: z.number().int().positive().describe("Ending verse"),
-      },
-      outputSchema: {
+      }),
+      outputSchema: z.object({
         reference: z.object({
           from: z.object({
             book: z.string(),
@@ -150,7 +150,7 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
             ),
           })
         ),
-      },
+      }),
     },
     async ({ fromBook, fromChapter, fromVerse, toBook, toChapter, toVerse }) => {
       try {
@@ -207,11 +207,11 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
     {
       title: "Get Bible Chapter",
       description: "Fetch an entire chapter",
-      inputSchema: {
-        book: z.nativeEnum(BookName).describe("Book name"),
+      inputSchema: z.object({
+        book: z.enum(BookName).describe("Book name"),
         chapter: z.number().int().positive().describe("Chapter number"),
-      },
-      outputSchema: {
+      }),
+      outputSchema: z.object({
         reference: z.object({
           book: z.string(),
           chapter: z.number(),
@@ -236,7 +236,7 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
             ),
           })
         ),
-      },
+      }),
     },
     async ({ book, chapter }) => {
       try {
@@ -279,15 +279,15 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
     {
       title: "Search Bible",
       description: "Full-text search across the entire Bible",
-      inputSchema: {
+      inputSchema: z.object({
         query: z.string().describe("Search query text"),
         includeDistribution: z
           .boolean()
           .optional()
           .default(false)
           .describe("Include search result distribution by section and book"),
-      },
-      outputSchema: {
+      }),
+      outputSchema: z.object({
         query: z.string(),
         resultCount: z.number(),
         results: z.array(
@@ -315,7 +315,7 @@ export function registerTools(server: McpServer, client?: LSBibleClient): void {
             byBook: z.record(z.string(), z.number()),
           })
           .optional(),
-      },
+      }),
     },
     async ({ query, includeDistribution = false }) => {
       try {

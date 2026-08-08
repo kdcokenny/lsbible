@@ -10,21 +10,22 @@
  *   node dist/mcp/stdio.js
  */
 
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { createLSBibleMCPServer } from "./server.js";
 
-async function main() {
-  const server = createLSBibleMCPServer();
-  const transport = new StdioServerTransport();
-
-  await server.connect(transport);
+function main() {
+  serveStdio(() => createLSBibleMCPServer(), {
+    onerror: (error) => console.error("MCP transport error:", error),
+  });
 
   // Log to stderr (stdio transport uses stdout for JSON-RPC)
   console.error("LSBible MCP Server running on stdio");
   console.error("Ready to accept connections from MCP clients");
 }
 
-main().catch((error) => {
+try {
+  main();
+} catch (error) {
   console.error("Fatal error:", error);
   process.exit(1);
-});
+}

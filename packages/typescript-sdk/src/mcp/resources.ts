@@ -6,7 +6,7 @@
  * - bible://structure/{book} (dynamic): Get chapter/verse structure for a specific book
  */
 
-import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { BIBLE_STRUCTURE, type BookInfo } from "../books.js";
 import { BookName } from "../models.js";
 import type { BookResourceInfo, BookStructureResource } from "./types.js";

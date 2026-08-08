@@ -95,39 +95,28 @@ export const VerseReferenceSchema = z
     chapter: z.number().int().min(1),
     verse: z.number().int().min(1),
   })
-  .refine(
-    (data) => {
-      const bookInfo = BIBLE_STRUCTURE[data.bookNumber];
-      if (!bookInfo) return false;
-      return data.chapter <= bookInfo.chapters;
-    },
-    (data) => {
-      const bookInfo = BIBLE_STRUCTURE[data.bookNumber];
-      const bookName = BOOK_NAMES[data.bookNumber];
-      return {
+  .superRefine((data, ctx) => {
+    const bookInfo = BIBLE_STRUCTURE[data.bookNumber];
+    const bookName = BOOK_NAMES[data.bookNumber];
+
+    if (!bookInfo || data.chapter > bookInfo.chapters) {
+      ctx.addIssue({
+        code: "custom",
         message: `${bookName} only has ${bookInfo?.chapters} chapters, but chapter ${data.chapter} was requested`,
         path: ["chapter"],
-      };
+      });
+      return;
     }
-  )
-  .refine(
-    (data) => {
-      const bookInfo = BIBLE_STRUCTURE[data.bookNumber];
-      if (!bookInfo) return false;
-      const maxVerse = bookInfo.verses[data.chapter - 1];
-      if (!maxVerse) return false;
-      return data.verse <= maxVerse;
-    },
-    (data) => {
-      const bookInfo = BIBLE_STRUCTURE[data.bookNumber];
-      const bookName = BOOK_NAMES[data.bookNumber];
-      const maxVerse = bookInfo?.verses[data.chapter - 1];
-      return {
+
+    const maxVerse = bookInfo.verses[data.chapter - 1];
+    if (!maxVerse || data.verse > maxVerse) {
+      ctx.addIssue({
+        code: "custom",
         message: `${bookName} ${data.chapter} only has ${maxVerse} verses, but verse ${data.verse} was requested`,
         path: ["verse"],
-      };
+      });
     }
-  );
+  });
 
 /** Type for VerseReference inferred from Zod schema */
 export type VerseReference = z.infer<typeof VerseReferenceSchema> & {

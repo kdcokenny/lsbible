@@ -6,7 +6,7 @@
  * - cross_reference: Find related verses and themes
  */
 
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 /**
@@ -21,7 +21,7 @@ export function registerPrompts(server: McpServer): void {
     {
       title: "Bible Study Guide",
       description: "Generate a comprehensive Bible study guide for a passage",
-      argsSchema: {
+      argsSchema: z.object({
         passage: z.string().describe('Bible passage reference (e.g., "John 3:16-21")'),
         focusAreas: z
           .string()
@@ -29,7 +29,7 @@ export function registerPrompts(server: McpServer): void {
           .describe(
             'Optional comma-separated areas to focus on (e.g., "context, application, cross-references")'
           ),
-      },
+      }),
     },
     (args) => {
       const { passage, focusAreas } = args as { passage: string; focusAreas?: string };
@@ -62,10 +62,10 @@ Include:
     {
       title: "Find Cross References",
       description: "Find verses related to a specific verse",
-      argsSchema: {
+      argsSchema: z.object({
         verse: z.string().describe('Bible verse reference (e.g., "Romans 8:28")'),
         maxResults: z.string().optional().describe("Maximum number of results (default: 10)"),
-      },
+      }),
     },
     (args) => {
       const { verse, maxResults: maxResultsStr } = args as { verse: string; maxResults?: string };
