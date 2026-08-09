@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { MCP_ENDPOINT, PUBLIC_HOSTNAME, PUBLIC_ORIGIN } from "./config.js";
 import worker from "./index.js";
+
+const PROTOCOL_VERSION = "2025-11-25";
 
 const executionContext = {
   passThroughOnException() {},
@@ -10,12 +13,12 @@ const executionContext = {
 
 function post(body: object, headers: Record<string, string> = {}) {
   return worker.fetch(
-    new Request("https://lsbible.kdco.dev/mcp", {
+    new Request(MCP_ENDPOINT, {
       method: "POST",
       headers: {
         Accept: "application/json, text/event-stream",
         "Content-Type": "application/json",
-        Host: "lsbible.kdco.dev",
+        Host: PUBLIC_HOSTNAME,
         ...headers,
       },
       body: JSON.stringify(body),
@@ -28,7 +31,7 @@ function post(body: object, headers: Record<string, string> = {}) {
 describe("stateless MCP handler", () => {
   test("serves the health check", async () => {
     const response = await worker.fetch(
-      new Request("https://lsbible.kdco.dev/"),
+      new Request(PUBLIC_ORIGIN),
       {} as Env,
       executionContext
     );
@@ -43,7 +46,7 @@ describe("stateless MCP handler", () => {
       id: 1,
       method: "initialize",
       params: {
-        protocolVersion: "2025-11-25",
+        protocolVersion: PROTOCOL_VERSION,
         capabilities: {},
         clientInfo: { name: "test", version: "1.0.0" },
       },
@@ -52,7 +55,7 @@ describe("stateless MCP handler", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.has("Mcp-Session-Id")).toBe(false);
-    expect(body).toContain('"protocolVersion":"2025-11-25"');
+    expect(body).toContain(`"protocolVersion":"${PROTOCOL_VERSION}"`);
   });
 
   test("serves tools on an independent request", async () => {
@@ -62,7 +65,7 @@ describe("stateless MCP handler", () => {
         id: 2,
         method: "tools/list",
       },
-      { "MCP-Protocol-Version": "2025-11-25" }
+      { "MCP-Protocol-Version": PROTOCOL_VERSION }
     );
     const body = await response.text();
 
@@ -79,11 +82,11 @@ describe("stateless MCP handler", () => {
       { name: "test", version: "1.0.0" },
       { versionNegotiation: { mode: "auto" } }
     );
-    const transport = new StreamableHTTPClientTransport(new URL("https://lsbible.kdco.dev/mcp"), {
+    const transport = new StreamableHTTPClientTransport(new URL(MCP_ENDPOINT), {
       fetch: async (input, init) => {
         const request = new Request(input, init);
         const headers = new Headers(request.headers);
-        headers.set("Host", "lsbible.kdco.dev");
+        headers.set("Host", PUBLIC_HOSTNAME);
         return worker.fetch(new Request(request, { headers }), {} as Env, executionContext);
       },
     });
@@ -112,7 +115,7 @@ describe("stateless MCP handler", () => {
         method: "tools/list",
       },
       {
-        "MCP-Protocol-Version": "2025-11-25",
+        "MCP-Protocol-Version": PROTOCOL_VERSION,
         Origin: "https://malicious.example",
       }
     );
@@ -129,7 +132,7 @@ describe("stateless MCP handler", () => {
       },
       {
         Host: "malicious.example",
-        "MCP-Protocol-Version": "2025-11-25",
+        "MCP-Protocol-Version": PROTOCOL_VERSION,
       }
     );
 

@@ -8,6 +8,7 @@
 import { createMcpHandler } from "agents/mcp/server";
 import { createLSBibleMCPServer, LSBibleClient } from "lsbible/mcp";
 import { CloudflareCacheProvider } from "./cache/cloudflare.js";
+import { MCP_ROUTE, TRUSTED_HOSTNAMES } from "./config.js";
 
 const mcpHandler = createMcpHandler(
   () => {
@@ -20,9 +21,9 @@ const mcpHandler = createMcpHandler(
     return createLSBibleMCPServer(client);
   },
   {
-    route: "/mcp",
-    allowedHostnames: ["lsbible.kdco.dev"],
-    allowedOriginHostnames: ["lsbible.kdco.dev"],
+    route: MCP_ROUTE,
+    allowedHostnames: TRUSTED_HOSTNAMES,
+    allowedOriginHostnames: TRUSTED_HOSTNAMES,
   }
 );
 
