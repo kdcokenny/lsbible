@@ -38,7 +38,7 @@ No tab-switching, no hallucinated verses, no outdated text.
 
 ### Requirements
 
-- Node.js >= v18.0.0
+- Node.js >= v20.0.0
 - Cursor, Claude Code, VSCode, Windsurf or another MCP Client
 
 > [!NOTE]
@@ -978,7 +978,7 @@ If you encounter `ERR_MODULE_NOT_FOUND`, try using `bunx` instead of `npx`:
 1. Try adding `@latest` to the package name
 2. Use `bunx` as an alternative to `npx`
 3. Consider using the remote server at `https://lsbible.kdco.dev/mcp`
-4. Ensure you're using Node.js v18 or higher
+4. Ensure you're using Node.js v20 or higher
 
 </details>
 

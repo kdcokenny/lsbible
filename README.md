@@ -60,7 +60,7 @@ Perfect for building modern Bible applications with full type safety:
 - ✅ **Rich formatting preserved** - Access red-letter text (Jesus' words), italics, small-caps, and more
 - ✅ **MCP Server included** - Built-in Model Context Protocol server for AI integration
 - ✅ **IDE autocomplete** - Enum-based book names for all 66 books (no typos!)
-- ✅ **Modern runtime support** - Works with Node.js 18+, Bun, and Deno
+- ✅ **Modern runtime support** - Works with Node.js 20+, Bun, and Deno
 
 **[View TypeScript SDK Documentation →](./packages/typescript-sdk/README.md)**
 
@@ -221,7 +221,7 @@ Example: Searching for "love" shows 436 total matches, with 101 in Pauline Epist
 
 **Status:** Production ready
 **Version:** 0.3.0
-**Node.js:** 18+
+**Node.js:** 20+
 
 ```bash
 npm install lsbible

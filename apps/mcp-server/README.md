@@ -5,8 +5,8 @@ Cloudflare Workers application providing HTTP transport for the LSBible Model Co
 ## Features
 
 - **Edge Caching**: Cloudflare Cache API for instant global response caching
-- **Stateless Design**: Scales infinitely without coordination overhead
-- **CORS Support**: Works with browser-based MCP clients
+- **Stateless MCP v2**: Creates an isolated server for every request
+- **Origin Validation**: Restricts browser requests to trusted origins
 - **Type Safety**: Full TypeScript with Zod schema validation
 
 ## Getting Started
@@ -42,15 +42,34 @@ curl http://localhost:8787/
 # List tools
 curl -X POST http://localhost:8787/mcp \
   -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2025-11-25",
+      "capabilities": {},
+      "clientInfo": { "name": "curl", "version": "1.0.0" }
+    },
+    "id": 1
+  }'
+
+# List tools (each request is independent)
+curl -X POST http://localhost:8787/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "MCP-Protocol-Version: 2025-11-25" \
   -d '{
     "jsonrpc": "2.0",
     "method": "tools/list",
-    "id": 1
+    "id": 2
   }'
 
 # Call get_verse tool
 curl -X POST http://localhost:8787/mcp \
   -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "MCP-Protocol-Version: 2025-11-25" \
   -d '{
     "jsonrpc": "2.0",
     "method": "tools/call",
@@ -62,7 +81,7 @@ curl -X POST http://localhost:8787/mcp \
         "verse": 16
       }
     },
-    "id": 2
+    "id": 3
   }'
 ```
 
@@ -144,7 +163,7 @@ Client (MCP Client)
     ↓
 HTTP Request
     ↓
-Cloudflare Workers (Hono + MCP)
+Cloudflare Workers (stateless MCP v2 handler)
     ↓
 LSBible SDK
     ↓
@@ -170,9 +189,9 @@ Cloudflare Workers (generous free tier):
 
 **Solution**: Cache API only works in Workers runtime. Use `wrangler dev` instead of local Node.js
 
-**Issue**: CORS errors in browser
+**Issue**: Origin rejected in browser
 
-**Solution**: Verify CORS middleware is configured with `exposedHeaders: ['Mcp-Session-Id']`
+**Solution**: Add the trusted browser hostname to `allowedOriginHostnames` in `src/index.ts`. Do not disable origin validation for a public endpoint.
 
 ## Related Documentation
 

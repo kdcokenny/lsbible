@@ -7,22 +7,19 @@
  * ```ts
  * // Create and start server with stdio transport
  * import { createLSBibleMCPServer } from 'lsbible/mcp';
- * import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+ * import { serveStdio } from '@modelcontextprotocol/server/stdio';
  *
- * const server = createLSBibleMCPServer();
- * const transport = new StdioServerTransport();
- * await server.connect(transport);
+ * serveStdio(() => createLSBibleMCPServer());
  * ```
  *
  * @example
  * ```ts
  * // Create and start server with HTTP transport
  * import { createLSBibleMCPServer } from 'lsbible/mcp';
- * import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+ * import { createMcpHandler } from '@modelcontextprotocol/server';
  *
- * const server = createLSBibleMCPServer();
- * const transport = new StreamableHTTPServerTransport({ ... });
- * await server.connect(transport);
+ * const handler = createMcpHandler(() => createLSBibleMCPServer());
+ * const response = handler.fetch(request);
  * ```
  */
 

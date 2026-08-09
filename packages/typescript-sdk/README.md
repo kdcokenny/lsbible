@@ -9,7 +9,7 @@ Structured, type-safe Bible API client for the Legacy Standard Bible (LSB).
 - **Complete Validation** - All 66 books with chapter/verse validation
 - **Rich Formatting** - Preserves red-letter text, italics, bold, small-caps
 - **Built-in Caching** - Configurable TTL-based response cache
-- **Modern Runtime Support** - Works with Node.js 18+, Bun, and Deno
+- **Modern Runtime Support** - Works with Node.js 20+, Bun, and Deno
 
 ## Installation
 
@@ -445,7 +445,7 @@ const bookName = BOOK_NAMES[43];  // "John"
 
 The SDK is designed to work across modern JavaScript runtimes:
 
-- **Node.js** 18.0.0 or higher (native fetch support)
+- **Node.js** 20.0.0 or higher
 - **Bun** (optimized build performance)
 - **Deno** (works out of the box)
 
