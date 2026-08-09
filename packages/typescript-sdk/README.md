@@ -221,8 +221,10 @@ The SDK supports pluggable caching through the `CacheProvider` interface, allowi
 **NoopCacheProvider** - Disables caching entirely
 - Useful for debugging or when caching isn't beneficial
 
-**CloudflareCacheProvider** - Edge caching for Cloudflare Workers
-- Available in the [MCP Server implementation](../../apps/mcp-server/src/cache/cloudflare.ts)
+Hosted MCP deployments can implement the exported `LSBibleReader` interface to
+serve the same MCP tools from a self-hosted data source. The maintained
+[Cloudflare MCP server](../../apps/mcp-server/README.md) uses D1 rather than an
+origin-backed response cache, so runtime requests do not reach the LS Bible website.
 
 ### Cache Configuration
 

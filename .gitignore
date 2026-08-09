@@ -67,3 +67,6 @@ yarn-error.log*
 *.log
 .cache/
 .specs/
+
+# Local corpus acquisition checkpoint
+apps/mcp-server/data/.corpus-checkpoint.json

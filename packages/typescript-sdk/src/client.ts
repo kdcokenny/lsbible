@@ -16,6 +16,7 @@ import {
   createVerseReference,
 } from "./models.js";
 import { parsePassageHtml, parseSearchResultHtml } from "./parser.js";
+import type { LSBibleReader } from "./reader.js";
 import { getBookNumber, normalizeBookName, validateReference } from "./validators.js";
 
 /** Client configuration options */
@@ -65,7 +66,7 @@ function getUserAgent(): string {
  * const results = await client.search("love");
  * ```
  */
-export class LSBibleClient {
+export class LSBibleClient implements LSBibleReader {
   private static readonly BASE_URL = "https://read.lsbible.org";
 
   private cacheProvider: CacheProvider | undefined;
@@ -73,6 +74,7 @@ export class LSBibleClient {
   private timeout: number;
   private buildId: string | undefined;
   private buildIdFetched: boolean;
+  private buildIdPromise: Promise<string> | undefined;
   private headers: Record<string, string>;
 
   /**
@@ -110,11 +112,20 @@ export class LSBibleClient {
    *
    * @throws BuildIDError if build ID cannot be determined
    */
-  private async getBuildId(): Promise<string> {
+  private getBuildId(): Promise<string> {
     if (this.buildId && this.buildIdFetched) {
-      return this.buildId;
+      return Promise.resolve(this.buildId);
     }
 
+    // Share discovery across concurrent first requests so one client instance
+    // never fans out duplicate homepage requests.
+    this.buildIdPromise ??= this.fetchBuildId().finally(() => {
+      this.buildIdPromise = undefined;
+    });
+    return this.buildIdPromise;
+  }
+
+  private async fetchBuildId(): Promise<string> {
     // Try to extract from homepage
     try {
       const controller = new AbortController();

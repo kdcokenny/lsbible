@@ -5,7 +5,7 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/server";
-import type { LSBibleClient } from "../client.js";
+import type { LSBibleReader } from "../reader.js";
 import { registerPrompts } from "./prompts.js";
 import { registerResources } from "./resources.js";
 import { registerTools } from "./tools.js";
@@ -37,7 +37,7 @@ import { registerTools } from "./tools.js";
  * await server.connect(transport);
  * ```
  */
-export function createLSBibleMCPServer(client?: LSBibleClient): McpServer {
+export function createLSBibleMCPServer(client?: LSBibleReader): McpServer {
   const server = new McpServer({
     name: "lsbible",
     version: "0.1.0",

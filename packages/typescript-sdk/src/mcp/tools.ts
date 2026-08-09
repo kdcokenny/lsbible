@@ -13,6 +13,7 @@ import { z } from "zod";
 import { MemoryCacheProvider } from "../cache/memory.js";
 import { LSBibleClient } from "../client.js";
 import { BookName } from "../models.js";
+import type { LSBibleReader } from "../reader.js";
 import type {
   GetChapterOutput,
   GetPassageOutput,
@@ -26,7 +27,7 @@ import type {
  * @param server - McpServer instance
  * @param client - Optional LSBibleClient instance (for custom cache configuration)
  */
-export function registerTools(server: McpServer, client?: LSBibleClient): void {
+export function registerTools(server: McpServer, client?: LSBibleReader): void {
   // Use provided client or create one with in-memory cache
   const apiClient =
     client ??

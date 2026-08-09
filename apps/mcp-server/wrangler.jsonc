@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lsbible-mcp-server",
   "main": "src/index.ts",
-  "compatibility_date": "2025-10-28",
+  "compatibility_date": "2026-08-08",
   "compatibility_flags": [
     "nodejs_compat"
   ],
@@ -10,6 +10,12 @@
     {
       "pattern": "lsbible.kdco.dev",
       "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "BIBLE_DB",
+      "migrations_dir": "migrations"
     }
   ],
   "migrations": [

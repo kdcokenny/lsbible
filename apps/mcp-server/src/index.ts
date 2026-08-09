@@ -6,26 +6,20 @@
  */
 
 import { createMcpHandler } from "agents/mcp/server";
-import { createLSBibleMCPServer, LSBibleClient } from "lsbible/mcp";
-import { CloudflareCacheProvider } from "./cache/cloudflare.js";
+import { createLSBibleMCPServer } from "lsbible/mcp";
 import { MCP_ROUTE, TRUSTED_HOSTNAMES } from "./config.js";
+import { D1BibleRepository } from "./d1/bible.js";
 
-const mcpHandler = createMcpHandler(
-  () => {
-    const client = new LSBibleClient({
-      cache: {
-        provider: new CloudflareCacheProvider(),
-      },
-    });
-
-    return createLSBibleMCPServer(client);
-  },
-  {
+function createHandler(env: Env) {
+  // The unconstrained session allows D1 read replicas to serve this immutable
+  // corpus while keeping every query in one MCP request sequentially consistent.
+  const database = env.BIBLE_DB.withSession("first-unconstrained");
+  return createMcpHandler(() => createLSBibleMCPServer(new D1BibleRepository(database)), {
     route: MCP_ROUTE,
     allowedHostnames: TRUSTED_HOSTNAMES,
     allowedOriginHostnames: TRUSTED_HOSTNAMES,
-  }
-);
+  });
+}
 
 /**
  * Cloudflare Workers fetch handler
@@ -44,6 +38,6 @@ export default {
       });
     }
 
-    return mcpHandler(request, env, ctx);
+    return createHandler(env)(request, env, ctx);
   },
 } satisfies ExportedHandler<Env>;

@@ -9,7 +9,13 @@ const executionContext = {
   passThroughOnException() {},
   props: undefined,
   waitUntil() {},
-} satisfies ExecutionContext;
+} as unknown as ExecutionContext;
+
+const testEnv = {
+  BIBLE_DB: {
+    withSession: () => ({}) as D1DatabaseSession,
+  } as D1Database,
+} as Env;
 
 function post(body: object, headers: Record<string, string> = {}) {
   return worker.fetch(
@@ -23,18 +29,14 @@ function post(body: object, headers: Record<string, string> = {}) {
       },
       body: JSON.stringify(body),
     }),
-    {} as Env,
+    testEnv,
     executionContext
   );
 }
 
 describe("stateless MCP handler", () => {
   test("serves the health check", async () => {
-    const response = await worker.fetch(
-      new Request(PUBLIC_ORIGIN),
-      {} as Env,
-      executionContext
-    );
+    const response = await worker.fetch(new Request(PUBLIC_ORIGIN), testEnv, executionContext);
 
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("LSBible MCP Server - OK");
@@ -87,7 +89,7 @@ describe("stateless MCP handler", () => {
         const request = new Request(input, init);
         const headers = new Headers(request.headers);
         headers.set("Host", PUBLIC_HOSTNAME);
-        return worker.fetch(new Request(request, { headers }), {} as Env, executionContext);
+        return worker.fetch(new Request(request, { headers }), testEnv, executionContext);
       },
     });
 
