@@ -33,6 +33,7 @@ export { registerPrompts } from "./prompts.js";
 
 // Re-export client and cache for MCP server use
 export { LSBibleClient } from "../client.js";
+export type { LSBibleReader } from "../reader.js";
 export { type CacheProvider, type CacheOptions, CacheTTL } from "../cache/interface.js";
 export { MemoryCacheProvider } from "../cache/memory.js";
 export { NoopCacheProvider } from "../cache/noop.js";

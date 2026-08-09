@@ -113,6 +113,32 @@ describe("LSBibleClient", () => {
       expect(mockFetch).toHaveBeenCalledTimes(2);
     });
 
+    it("should share build ID discovery across concurrent first requests", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => '{"buildId":"shared-build"}',
+      } as unknown as Response);
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          pageProps: {
+            passages: [],
+            searchMatchCount: 0,
+            duration: 1,
+            start: Date.now(),
+          },
+        }),
+      } as unknown as Response);
+
+      await Promise.all([client.search("first"), client.search("second")]);
+
+      const homepageCalls = mockFetch.mock.calls.filter(
+        (call) => (call as unknown[])[0] === "https://read.lsbible.org"
+      );
+      expect(homepageCalls).toHaveLength(1);
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+
     it("should throw BuildIDError if build ID cannot be determined", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,

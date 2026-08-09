@@ -6,6 +6,7 @@
 
 // Client
 export { LSBibleClient, type LSBibleClientOptions } from "./client.js";
+export type { LSBibleReader } from "./reader.js";
 
 // Cache providers and types
 export { type CacheProvider, type CacheOptions, CacheTTL } from "./cache/interface.js";
@@ -20,6 +21,10 @@ export {
   type VerseContent,
   type Passage,
   type SearchResponse,
+  createPassage,
+  createSearchResponse,
+  createVerseContent,
+  createVerseReference,
 } from "./models.js";
 
 // Books data
@@ -30,7 +35,11 @@ export {
   BIBLE_STRUCTURE,
   BOOK_NAMES,
   BOOK_NUMBERS,
+  SECTION_NAMES,
 } from "./books.js";
+
+// Reference helpers
+export { getBookNumber, normalizeBookName, validateReference } from "./validators.js";
 
 // Exceptions
 export { LSBibleError, InvalidReferenceError, APIError, BuildIDError } from "./exceptions.js";
